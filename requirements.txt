@@ -1,0 +1,11 @@
+unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git
+torch>=2.2.0
+transformers>=4.46.0
+trl>=0.15.0
+datasets>=2.16.0
+peft>=0.13.0
+bitsandbytes>=0.44.0
+vllm>=0.6.0
+accelerate>=0.34.0
+huggingface_hub>=0.24.0
+pyyaml>=6.0

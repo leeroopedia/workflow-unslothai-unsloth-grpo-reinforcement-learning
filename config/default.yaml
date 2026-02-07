@@ -1,0 +1,103 @@
+# GRPO Reinforcement Learning - Default Configuration
+# This configuration trains reasoning capabilities using Group Relative Policy Optimization.
+
+# ---------- Model ----------
+model:
+  name: "meta-llama/Llama-3.2-3B-Instruct"
+  max_seq_length: 2048
+  load_in_4bit: true
+  dtype: null  # auto-detects bf16/fp16
+  fast_inference: true
+  gpu_memory_utilization: 0.5
+  max_lora_rank: 64
+
+# ---------- LoRA ----------
+lora:
+  rank: 64
+  alpha: 64
+  dropout: 0.0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  gradient_checkpointing: "unsloth"
+  random_state: 3407
+
+# ---------- Dataset ----------
+dataset:
+  name: "openai/gsm8k"
+  split: "train"
+  subset: "main"
+  system_prompt: |
+    You are given a math problem. Think step by step and provide your reasoning
+    inside <reasoning> tags, then give your final numerical answer inside <answer> tags.
+    For example:
+    <reasoning>
+    ...step-by-step work...
+    </reasoning>
+    <answer>
+    42
+    </answer>
+
+# ---------- SFT Warmup (optional) ----------
+sft_warmup:
+  enabled: false
+  dataset_name: "GAIR/LIMO"
+  split: "train"
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  warmup_steps: 5
+  num_train_epochs: 1
+  learning_rate: 2.0e-4
+  optim: "adamw_8bit"
+  weight_decay: 0.01
+  lr_scheduler_type: "linear"
+  seed: 3407
+
+# ---------- GRPO Training ----------
+grpo:
+  learning_rate: 5.0e-6
+  weight_decay: 0.1
+  warmup_ratio: 0.1
+  lr_scheduler_type: "cosine"
+  optim: "adamw_torch_fused"
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
+  num_generations: 8
+  max_completion_length: null  # auto-calculated from max_seq_length - max_prompt_length
+  max_steps: 1000
+  save_steps: 250
+  max_grad_norm: 0.1
+  logging_steps: 1
+  seed: 3407
+  beta: 0.04  # KL penalty coefficient
+  loss_type: "grpo"  # grpo, bnpo, dr_grpo, dapo, cispo
+
+# ---------- Reward Functions ----------
+rewards:
+  format_reward_weight: 3.0
+  approximate_format_weight: 0.5
+  correctness_reward_weight: 3.0
+  number_check_weight: 1.5
+
+# ---------- Evaluation ----------
+evaluation:
+  enabled: true
+  temperature: 0.3
+  n_sampling: 8
+  max_tokens: 32768
+  top_p: 0.95
+  seed: 0
+
+# ---------- Saving ----------
+saving:
+  output_dir: "outputs"
+  save_method: "merged_16bit"  # merged_16bit, merged_4bit, lora
+  save_directory: "final_merged_model"
+  push_to_hub: false
+  hub_repo_id: null
+  hub_token: null

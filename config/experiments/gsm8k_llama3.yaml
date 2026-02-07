@@ -1,0 +1,35 @@
+# Experiment: GRPO training on GSM8K with Llama-3.2-3B-Instruct
+# This configuration reproduces the reference GRPO training pipeline.
+
+model:
+  name: "meta-llama/Llama-3.2-3B-Instruct"
+  max_seq_length: 2048
+  load_in_4bit: true
+  fast_inference: true
+  gpu_memory_utilization: 0.5
+  max_lora_rank: 64
+
+lora:
+  rank: 64
+  alpha: 64
+
+dataset:
+  name: "openai/gsm8k"
+  split: "train"
+  subset: "main"
+
+sft_warmup:
+  enabled: true
+  dataset_name: "GAIR/LIMO"
+  num_train_epochs: 1
+  learning_rate: 2.0e-4
+
+grpo:
+  learning_rate: 5.0e-6
+  num_generations: 8
+  max_steps: 1000
+  save_steps: 250
+
+evaluation:
+  enabled: true
+  n_sampling: 8
